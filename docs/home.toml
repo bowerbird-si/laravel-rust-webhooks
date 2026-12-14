@@ -1,6 +1,6 @@
 tagline = "Sign and verify Standard Webhooks v1 requests in Laravel for Rust."
 lead = "HMAC-SHA256 signing and constant-time verification for Standard Webhooks v1, with bounded-body Laravel route middleware that authenticates deliveries before your handler runs."
-install = "cargo add laravel-rust-webhooks --git https://github.com/bowerbird-si/laravel-rust-webhooks"
+install = "cargo add laravel-rust-webhooks"
 
 [[feature]]
 title = "Standard Webhooks v1"

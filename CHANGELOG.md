@@ -6,6 +6,10 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
-- The package scaffold.
+- Standard Webhooks v1 symmetric HMAC-SHA256 signing and constant-time verification (`StandardWebhookVerifier`, `WebhookError`).
+- Laravel for Rust 0.3 route middleware (`VerifyWebhook`, `VerifiedWebhookId`) with bounded body buffering and duplicate-header rejection.
+- Framework-free mode via `--no-default-features`, examples, fuzz targets with committed corpora, and user documentation.

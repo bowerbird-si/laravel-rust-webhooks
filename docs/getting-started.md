@@ -7,7 +7,7 @@ Install the crate, verify a signed body, and configure a Laravel for Rust route 
 Use Rust 1.99 or later with Laravel for Rust 0.3.
 
 ```shellscript
-cargo add laravel-rust-webhooks --git https://github.com/bowerbird-si/laravel-rust-webhooks
+cargo add laravel-rust-webhooks
 ```
 
 The default `laravel` feature supplies route middleware. To use the signing and verification API without the framework, install with `--no-default-features`.
