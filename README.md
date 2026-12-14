@@ -4,42 +4,48 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-webhooks/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-webhooks/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-webhooks/blob/main/docs/index.md) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Sign and verify Standard Webhooks for Laravel for Rust.
-
-**Status:** in development, not released yet.
+Sign and verify Standard Webhooks v1 with HMAC-SHA256. Add route middleware to authenticate the exact request body before your Laravel for Rust handler runs.
 
 ## Quick start
 
-```toml
-[dependencies]
-laravel-rust-webhooks = { git = "https://github.com/bowerbird-si/laravel-rust-webhooks" }
+```shellscript
+cargo add laravel-rust-webhooks --git https://github.com/bowerbird-si/laravel-rust-webhooks
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+use laravel_rust_webhooks::{StandardWebhookVerifier, WebhookError};
 
-fn main() {
-    println!("laravel-rust-webhooks {}", laravel_rust_webhooks::version());
+fn main() -> Result<(), WebhookError> {
+    let endpoint = StandardWebhookVerifier::from_serialized_secret(
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+    )?;
+    let id = "msg_example";
+    let timestamp = 1_750_000_000;
+    let payload = br#"{"type":"order.created"}"#;
+    let signature = endpoint.sign(id, timestamp, payload)?;
+
+    endpoint.verify(id, &timestamp.to_string(), &signature, payload, timestamp + 10)
 }
 ```
 
-The same program is [`crates/laravel-rust-webhooks/examples/quickstart.rs`](https://github.com/bowerbird-si/laravel-rust-webhooks/blob/main/crates/laravel-rust-webhooks/examples/quickstart.rs);
-CI builds and runs it.
+See the [compiled example](crates/laravel-rust-webhooks/examples/quickstart.rs).
 
 ## Installation and configuration
 
-See the [guide](https://github.com/bowerbird-si/laravel-rust-webhooks/blob/main/docs/index.md).
+The default `laravel` feature includes the route middleware. Disable default features for core signing and verification only. Use `from_serialized_secret` with the `whsec_` key from your provider. Keep a separate key for each endpoint.
+
+Read [Getting started](docs/getting-started.md) for route setup, body limits, and error responses.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-webhooks` | none | — | — | 1.99 |
+| `laravel-rust-webhooks` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-1 tests (counted by `kit readme`)
+17 tests · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -54,7 +60,7 @@ sure, open an issue first.
 
 ## Credits
 
-Built for Laravel for Rust.
+Implements the symmetric signature scheme from the [Standard Webhooks specification](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md).
 
 ## Status and licence
 

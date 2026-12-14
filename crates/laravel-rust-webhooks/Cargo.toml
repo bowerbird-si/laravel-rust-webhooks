@@ -5,7 +5,7 @@ documentation = "https://docs.rs/laravel-rust-webhooks"
 readme = "README.md"
 keywords = ["laravel", "webhooks"]
 categories = ["web-programming"]
-include = ["src/**", "examples/**", "README.md", "LICENSE", "Cargo.toml"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,7 +14,28 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = ["laravel"]
+laravel = ["dep:http-body-util", "dep:laravel-rust"]
+
 [dependencies]
+base64 = "0.22"
+hmac = "0.13"
+http-body-util = { version = "0.1", optional = true }
+laravel-rust = { workspace = true, optional = true }
+sha2 = "0.11"
+subtle = "2.6"
+thiserror = "2"
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false }
+futures-util = { version = "0.3", default-features = false }
+tokio = { version = "1", features = ["macros", "rt"] }
+tower = { version = "0.5", features = ["util"] }
+
+[[example]]
+name = "laravel"
+required-features = ["laravel"]
 
 [lints]
 workspace = true
