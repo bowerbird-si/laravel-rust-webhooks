@@ -50,8 +50,10 @@ impl VerifiedWebhookId {
 /// Register it on routes receiving JSON or other non-form webhook payloads, before any
 /// route middleware that consumes the body. Under Laravel 0.3's default global middleware
 /// stack, `SpoofMethods` inspects `POST` requests with `application/x-www-form-urlencoded`
-/// or `multipart/form-data` bodies before route middleware runs; applications that must
-/// accept form-encoded signed deliveries should disable method spoofing for those routes.
+/// or `multipart/form-data` bodies before route middleware runs, and route-level exclusions
+/// leave the global stack in place. Applications that must accept form-encoded signed
+/// deliveries should remove `SpoofMethods` globally in `Application::configure().with_middleware(...)`
+/// with `middleware.remove::<laravel::http::middleware::SpoofMethods>()`.
 ///
 /// The initial headers must contain exactly one value for each of `webhook-id`,
 /// `webhook-timestamp` and `webhook-signature`. The signature list belongs in a single
@@ -106,10 +108,14 @@ impl VerifyWebhook {
     }
 
     async fn authenticate(&self, request: Request) -> Result<Request, StatusCode> {
-        self.authenticate_at(request, SystemTime::now()).await
+        self.authenticate_with_clock(request, SystemTime::now).await
     }
 
-    async fn authenticate_at(&self, request: Request, now: SystemTime) -> Result<Request, StatusCode> {
+    async fn authenticate_with_clock(
+        &self,
+        request: Request,
+        now: impl FnOnce() -> SystemTime,
+    ) -> Result<Request, StatusCode> {
         let mut request = request.into_http();
         let mut body = std::mem::take(request.body_mut());
         let id = single_header(request.headers(), "webhook-id")?;
@@ -131,7 +137,7 @@ impl VerifyWebhook {
             return Err(StatusCode::BAD_REQUEST);
         }
 
-        let now = unix_timestamp_secs(now)?;
+        let now = unix_timestamp_secs(now())?;
         self.verifier
             .verify(id, timestamp, signatures, &payload, now)
             .map_err(|_| StatusCode::UNAUTHORIZED)?;
@@ -224,10 +230,9 @@ mod tests {
             .unwrap();
         let middleware = VerifyWebhook::new(verifier);
         let result = middleware
-            .authenticate_at(
-                Request::from_http(http_request),
-                UNIX_EPOCH - Duration::from_secs(1),
-            )
+            .authenticate_with_clock(Request::from_http(http_request), || {
+                UNIX_EPOCH - Duration::from_secs(1)
+            })
             .await;
         assert_eq!(result.err(), Some(StatusCode::INTERNAL_SERVER_ERROR));
     }
