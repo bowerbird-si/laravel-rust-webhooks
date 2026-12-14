@@ -17,7 +17,9 @@ use axum::http::{Request, StatusCode, header};
 use futures_util::stream;
 use http_body_util::{BodyExt as _, Limited};
 use laravel::Application;
-use laravel_rust_webhooks::{StandardWebhookVerifier, VerifiedWebhookId, VerifyWebhook};
+use laravel_rust_webhooks::{
+    DEFAULT_MAX_BODY_BYTES, StandardWebhookVerifier, VerifiedWebhookId, VerifyWebhook,
+};
 use tower::ServiceExt as _;
 
 const ID: &str = "msg_orders";
@@ -255,4 +257,71 @@ async fn rejects_empty_multipart_even_with_a_valid_empty_body_signature() {
         "Multipart/Form-Data; boundary=synth".parse().unwrap(),
     );
     receiver.rejects(request, StatusCode::BAD_REQUEST).await;
+}
+
+#[tokio::test]
+async fn default_constructor_enforces_one_mib_cap_inclusively() {
+    let verifier = StandardWebhookVerifier::from_raw_key(KEY).unwrap();
+    let app = Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_routing(move |routing, _| {
+            routing.routes(move |router| {
+                router
+                    .post(PATH, receive)
+                    .middleware(VerifyWebhook::new(verifier));
+            });
+        })
+        .create();
+    let receiver = Receiver {
+        router: app.into_router(),
+        calls: HandlerCalls::default(),
+    };
+
+    let at_cap = vec![b'a'; DEFAULT_MAX_BODY_BYTES];
+    let (status, echoed) = receiver
+        .send(signed(PATH, KEY, &at_cap, Body::from(at_cap.clone())))
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(echoed.len(), DEFAULT_MAX_BODY_BYTES);
+    assert_eq!(receiver.calls.0.load(Ordering::Relaxed), 1);
+
+    let over_cap = vec![b'b'; DEFAULT_MAX_BODY_BYTES + 1];
+    receiver
+        .rejects(
+            signed(PATH, KEY, &over_cap, Body::from(over_cap.clone())),
+            StatusCode::PAYLOAD_TOO_LARGE,
+        )
+        .await;
+}
+
+#[tokio::test]
+async fn default_global_stack_passes_json_untouched_and_spoofs_form_post_before_route_middleware() {
+    let receiver = Receiver::new(1024);
+
+    let json_body = br#"{"_method":"DELETE","event":"order.created"}"#;
+    let mut json_request = signed(PATH, KEY, json_body, Body::from(json_body.as_slice()));
+    json_request
+        .headers_mut()
+        .insert(header::CONTENT_TYPE, "application/json".parse().unwrap());
+    assert_eq!(
+        receiver.send(json_request).await,
+        (StatusCode::OK, Bytes::from_static(json_body))
+    );
+    assert_eq!(receiver.calls.0.load(Ordering::Relaxed), 1);
+
+    // Under Laravel 0.3's default global SpoofMethods middleware, a form-encoded POST
+    // carrying `_method=DELETE` is read and rewritten before route middleware runs.
+    let form_body = b"_method=DELETE&event=order.created";
+    let mut form_request = signed(PATH, KEY, form_body, Body::from(form_body.as_slice()));
+    form_request.headers_mut().insert(
+        header::CONTENT_TYPE,
+        "application/x-www-form-urlencoded".parse().unwrap(),
+    );
+    form_request.headers_mut().insert(
+        header::CONTENT_LENGTH,
+        form_body.len().to_string().parse().unwrap(),
+    );
+    let (status, _) = receiver.send(form_request).await;
+    assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(receiver.calls.0.load(Ordering::Relaxed), 1);
 }

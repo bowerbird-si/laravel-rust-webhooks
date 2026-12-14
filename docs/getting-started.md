@@ -18,7 +18,9 @@ The [quick-start example](../crates/laravel-rust-webhooks/examples/quickstart.rs
 
 ## Protect a Laravel route
 
-See the [Laravel route example](../crates/laravel-rust-webhooks/examples/laravel.rs) for a complete setup. In your routing configuration, attach `VerifyWebhook::new(verifier)` to the webhook route as middleware. Register it before code that consumes the body. The handler can read the original body and look up `VerifiedWebhookId` with `request.extension::<VerifiedWebhookId>()`. Call `as_str()` on the verified ID when making your idempotency claim.
+See the [Laravel route example](../crates/laravel-rust-webhooks/examples/laravel.rs) for a complete setup. In your routing configuration, attach `VerifyWebhook::new(verifier)` to webhook routes receiving JSON or other non-form payloads, before any route middleware that consumes the body. The handler can read the original body and look up `VerifiedWebhookId` with `request.extension::<VerifiedWebhookId>()`. Call `as_str()` on the verified ID when making your idempotency claim.
+
+Laravel 0.3 enables the global `SpoofMethods` middleware by default. For `application/json` (the Standard Webhooks wire format) and other non-form media types, `SpoofMethods` leaves the request body untouched before route middleware runs. For `POST` requests carrying `application/x-www-form-urlencoded` or `multipart/form-data`, `SpoofMethods` inspects or loads the body globally before route middleware runs; if an endpoint must accept signed form payloads, disable method spoofing for that route.
 
 | Setting | Default | Method |
 | --- | --- | --- |

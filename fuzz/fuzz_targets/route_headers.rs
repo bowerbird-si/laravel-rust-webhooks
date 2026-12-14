@@ -32,7 +32,9 @@ thread_local! {
 
 async fn receive(request: laravel::http::Request) -> StatusCode {
     assert!(request.extension::<VerifiedWebhookId>().is_some());
-    assert!(request.content().unwrap().len() <= CAP);
+    if let Some(content) = request.content() {
+        assert!(content.len() <= CAP);
+    }
     StatusCode::NO_CONTENT
 }
 

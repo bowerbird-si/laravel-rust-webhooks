@@ -14,4 +14,4 @@ Rotate an endpoint key while it is receiving deliveries and handle provider retr
 2. Add a unique constraint on the pair of endpoint identifier and verified ID in your delivery table.
 3. Insert the delivery record and make the event's database changes in one transaction. If the unique constraint reports an already completed delivery, acknowledge it with a successful response.
 4. Roll back the transaction on failure so a retry can claim the ID again. For external side effects, commit an outbox record with the claim and use the same ID as the external operation's idempotency key.
-5. Keep the claim at least as long as your provider can retry an event. A retry can carry the same ID with a fresh timestamp.
+5. Keep the claim at least as long as both your provider's retry horizon and the full signature freshness window (including allowed future clock skew), so a replayed delivery cannot be accepted again while its timestamp remains valid. A retry can carry the same ID with a fresh timestamp.

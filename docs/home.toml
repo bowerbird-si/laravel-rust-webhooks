@@ -4,14 +4,14 @@ install = "cargo add laravel-rust-webhooks"
 
 [[feature]]
 title = "Standard Webhooks v1"
-text = "Signs and verifies `webhook-id`, `webhook-timestamp`, and `webhook-signature` headers using HMAC-SHA256 and constant-time comparison, tested against the published v1 interoperability vector."
+text = "Signs the message ID, timestamp, and raw body with HMAC-SHA256 to produce a `v1,` signature header value, and verifies incoming headers in constant time against the published v1 interoperability vector."
 
 [[feature]]
 title = "Explicit secret constructors"
 text = "Load `whsec_` Base64 secrets with `from_serialized_secret` or raw bytes with `from_raw_key`. Empty keys are rejected and secret material is omitted from `Debug` output."
 
 [[feature]]
-title = "Key rotation and replay tolerance"
+title = "Key rotation and timestamp tolerance"
 text = "Checks all space-separated `v1,` entries in a single signature header while ignoring unknown versions, with a configurable freshness window defaulting to 300 seconds in either direction."
 
 [[feature]]

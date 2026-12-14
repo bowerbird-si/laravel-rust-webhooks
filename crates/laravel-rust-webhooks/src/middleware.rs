@@ -47,11 +47,17 @@ impl VerifiedWebhookId {
 
 /// Authenticates a Laravel route using the key configured for that endpoint.
 ///
-/// Register it before middleware that consumes the body. The initial headers must contain
-/// exactly one value for each of `webhook-id`, `webhook-timestamp` and `webhook-signature`.
-/// The signature list belongs in a single header. On success, the downstream request receives
-/// the original body bytes and a [`VerifiedWebhookId`] extension. Requests with trailers or an
-/// empty multipart stream are rejected as unreadable bodies.
+/// Register it on routes receiving JSON or other non-form webhook payloads, before any
+/// route middleware that consumes the body. Under Laravel 0.3's default global middleware
+/// stack, `SpoofMethods` inspects `POST` requests with `application/x-www-form-urlencoded`
+/// or `multipart/form-data` bodies before route middleware runs; applications that must
+/// accept form-encoded signed deliveries should disable method spoofing for those routes.
+///
+/// The initial headers must contain exactly one value for each of `webhook-id`,
+/// `webhook-timestamp` and `webhook-signature`. The signature list belongs in a single
+/// header. On success, the downstream request receives the original body bytes and a
+/// [`VerifiedWebhookId`] extension. Requests with trailers or an empty multipart stream
+/// are rejected as unreadable bodies.
 ///
 /// ```
 /// use laravel::routing::Router;
@@ -100,6 +106,10 @@ impl VerifyWebhook {
     }
 
     async fn authenticate(&self, request: Request) -> Result<Request, StatusCode> {
+        self.authenticate_at(request, SystemTime::now()).await
+    }
+
+    async fn authenticate_at(&self, request: Request, now: SystemTime) -> Result<Request, StatusCode> {
         let mut request = request.into_http();
         let mut body = std::mem::take(request.body_mut());
         let id = single_header(request.headers(), "webhook-id")?;
@@ -121,11 +131,7 @@ impl VerifyWebhook {
             return Err(StatusCode::BAD_REQUEST);
         }
 
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .ok()
-            .and_then(|elapsed| i64::try_from(elapsed.as_secs()).ok())
-            .ok_or(StatusCode::INTERNAL_SERVER_ERROR)?;
+        let now = unix_timestamp_secs(now)?;
         self.verifier
             .verify(id, timestamp, signatures, &payload, now)
             .map_err(|_| StatusCode::UNAUTHORIZED)?;
@@ -162,6 +168,16 @@ fn is_multipart(headers: &HeaderMap) -> bool {
         .is_some_and(|media_type| media_type.trim().eq_ignore_ascii_case("multipart/form-data"))
 }
 
+fn unix_timestamp_secs(now: SystemTime) -> Result<i64, StatusCode> {
+    unix_timestamp_from_elapsed(now.duration_since(UNIX_EPOCH).ok().map(|d| d.as_secs()))
+}
+
+fn unix_timestamp_from_elapsed(elapsed_secs: Option<u64>) -> Result<i64, StatusCode> {
+    elapsed_secs
+        .and_then(|secs| i64::try_from(secs).ok())
+        .ok_or(StatusCode::INTERNAL_SERVER_ERROR)
+}
+
 fn body_error_status(error: &(dyn Error + 'static)) -> StatusCode {
     let mut source = Some(error);
     while let Some(error) = source {
@@ -171,4 +187,48 @@ fn body_error_status(error: &(dyn Error + 'static)) -> StatusCode {
         source = error.source();
     }
     StatusCode::BAD_REQUEST
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use axum::body::Body;
+    use axum::http::Request as HttpRequest;
+
+    use super::*;
+
+    #[test]
+    fn clock_conversion_fails_closed_with_500() {
+        assert_eq!(unix_timestamp_secs(UNIX_EPOCH), Ok(0));
+        assert_eq!(
+            unix_timestamp_secs(UNIX_EPOCH - Duration::from_secs(1)),
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        );
+        assert_eq!(
+            unix_timestamp_from_elapsed(Some(u64::MAX)),
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        );
+    }
+
+    #[tokio::test]
+    async fn authenticate_returns_500_when_system_clock_is_before_unix_epoch() {
+        let verifier = StandardWebhookVerifier::from_raw_key(b"synthetic-clock-test-key").unwrap();
+        let body = br#"{"event":"ping"}"#;
+        let signature = verifier.sign("msg_clock", 0, body).unwrap();
+        let http_request = HttpRequest::post("/webhooks/clock")
+            .header("webhook-id", "msg_clock")
+            .header("webhook-timestamp", "0")
+            .header("webhook-signature", signature)
+            .body(Body::from(body.as_slice()))
+            .unwrap();
+        let middleware = VerifyWebhook::new(verifier);
+        let result = middleware
+            .authenticate_at(
+                Request::from_http(http_request),
+                UNIX_EPOCH - Duration::from_secs(1),
+            )
+            .await;
+        assert_eq!(result.err(), Some(StatusCode::INTERNAL_SERVER_ERROR));
+    }
 }

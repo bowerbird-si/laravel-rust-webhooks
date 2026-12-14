@@ -28,13 +28,13 @@ fn main() -> Result<(), WebhookError> {
 }
 ```
 
-See the [compiled example](crates/laravel-rust-webhooks/examples/quickstart.rs).
+See the [compiled example](https://github.com/bowerbird-si/laravel-rust-webhooks/blob/main/crates/laravel-rust-webhooks/examples/quickstart.rs).
 
 ## Installation and configuration
 
 The default `laravel` feature includes the route middleware. Disable default features for core signing and verification only. Use `from_serialized_secret` with the `whsec_` key from your provider. Keep a separate key for each endpoint.
 
-Read [Getting started](docs/getting-started.md) for route setup, body limits, and error responses.
+Read [Getting started](https://oss.bowerbird.si/webhooks/docs/getting-started/) for route setup, body limits, and error responses.
 
 ## Compatibility
 
@@ -45,7 +45,7 @@ Read [Getting started](docs/getting-started.md) for route setup, body limits, an
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-17 tests · 3 fuzz targets (counted by `kit readme`)
+21 tests · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -55,7 +55,7 @@ Read [Getting started](docs/getting-started.md) for route setup, body limits, an
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
 features. Contributions written with AI coding agents are welcome too; please say what you checked. Run
-`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](CONTRIBUTING.md). If you aren't
+`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](https://github.com/bowerbird-si/laravel-rust-webhooks/blob/main/CONTRIBUTING.md). If you aren't
 sure, open an issue first.
 
 ## Credits
