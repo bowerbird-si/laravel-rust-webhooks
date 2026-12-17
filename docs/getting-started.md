@@ -4,7 +4,7 @@ Install the crate, verify a signed body, and configure a Laravel for Rust route 
 
 ## Install
 
-Use Rust 1.99 or later with Laravel for Rust 0.3.
+Use Rust 1.99 or later with Laravel for Rust 0.4.
 
 ```shellscript
 cargo add laravel-rust-webhooks
