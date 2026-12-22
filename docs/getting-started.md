@@ -4,7 +4,7 @@ Install the crate, verify a signed body, and configure a Laravel for Rust route 
 
 ## Install
 
-Use Rust 1.99 or later with Laravel for Rust 0.4.
+Use Rust 1.99 or later with Laravel for Rust 0.5.
 
 ```shellscript
 cargo add laravel-rust-webhooks
@@ -20,7 +20,7 @@ The [quick-start example](../crates/laravel-rust-webhooks/examples/quickstart.rs
 
 See the [Laravel route example](../crates/laravel-rust-webhooks/examples/laravel.rs) for a complete setup. In your routing configuration, attach `VerifyWebhook::new(verifier)` to webhook routes receiving JSON or other non-form payloads, before any route middleware that consumes the body. The handler can read the original body and look up `VerifiedWebhookId` with `request.extension::<VerifiedWebhookId>()`. Call `as_str()` on the verified ID when making your idempotency claim.
 
-Laravel 0.3 enables the global `SpoofMethods` middleware by default. For `application/json` (the Standard Webhooks wire format) and other non-form media types, `SpoofMethods` leaves the request body untouched before route middleware runs. For `POST` requests carrying `application/x-www-form-urlencoded` or `multipart/form-data`, `SpoofMethods` inspects or loads the body globally before route middleware runs, and route-level exclusions leave the global stack in place. If your application must accept signed form payloads, remove `SpoofMethods` globally in `Application::configure().with_middleware(|middleware, _| { middleware.remove::<laravel::http::middleware::SpoofMethods>(); })`.
+Laravel 0.5 enables the global `SpoofMethods` middleware by default. For `application/json` (the Standard Webhooks wire format) and other non-form media types, `SpoofMethods` leaves the request body untouched before route middleware runs. For `POST` requests carrying `application/x-www-form-urlencoded` or `multipart/form-data`, `SpoofMethods` inspects or loads the body globally before route middleware runs, and route-level exclusions leave the global stack in place. If your application must accept signed form payloads, remove `SpoofMethods` globally in `Application::configure().with_middleware(|middleware, _| { middleware.remove::<laravel::http::middleware::SpoofMethods>(); })`.
 
 | Setting | Default | Method |
 | --- | --- | --- |

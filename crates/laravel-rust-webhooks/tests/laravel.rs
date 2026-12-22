@@ -309,7 +309,7 @@ async fn default_global_stack_passes_json_untouched_and_spoofs_form_post_before_
     );
     assert_eq!(receiver.calls.0.load(Ordering::Relaxed), 1);
 
-    // Under Laravel 0.3's default global SpoofMethods middleware, a form-encoded POST
+    // Under Laravel 0.5's default global SpoofMethods middleware, a form-encoded POST
     // carrying `_method=DELETE` is read and rewritten before route middleware runs.
     let form_body = b"_method=DELETE&event=order.created";
     let mut form_request = signed(PATH, KEY, form_body, Body::from(form_body.as_slice()));

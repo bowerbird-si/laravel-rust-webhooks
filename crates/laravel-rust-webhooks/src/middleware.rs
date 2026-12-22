@@ -48,7 +48,7 @@ impl VerifiedWebhookId {
 /// Authenticates a Laravel route using the key configured for that endpoint.
 ///
 /// Register it on routes receiving JSON or other non-form webhook payloads, before any
-/// route middleware that consumes the body. Under Laravel 0.3's default global middleware
+/// route middleware that consumes the body. Under Laravel 0.5's default global middleware
 /// stack, `SpoofMethods` inspects `POST` requests with `application/x-www-form-urlencoded`
 /// or `multipart/form-data` bodies before route middleware runs, and route-level exclusions
 /// leave the global stack in place. Applications that must accept form-encoded signed

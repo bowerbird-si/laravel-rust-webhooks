@@ -1,7 +1,7 @@
 # laravel-rust-webhooks
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-webhooks/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-webhooks/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-webhooks?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-webhooks) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-webhooks?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-webhooks) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-webhooks/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-webhooks/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-webhooks?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-webhooks) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-webhooks?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-webhooks) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Sign and verify Standard Webhooks v1 with HMAC-SHA256. Add route middleware to authenticate the exact request body before your Laravel for Rust handler runs.
@@ -41,7 +41,7 @@ Read [Getting started](https://oss.bowerbird.si/webhooks/docs/getting-started/) 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-webhooks` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-webhooks` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
